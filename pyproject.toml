@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poland-js"
+version = "0.1.0"
+description = "Transpiler polskiej składni JavaScriptu do standardowego JavaScriptu"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Poland.js contributors" }]
+
+[project.scripts]
+poland-js = "poland_js:main"
+
+[tool.setuptools]
+py-modules = ["poland_js"]
