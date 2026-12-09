@@ -1,0 +1,28 @@
+stała imię = "Ada";
+
+funkcja powitaj(osoba) {
+  zwróć `Cześć, ${osoba}!`;
+}
+
+klasa Licznik {
+  konstruktor(start = 0) {
+    bieżący.wartość = start;
+  }
+
+  zwiększ() {
+    bieżący.wartość += 1;
+    zwróć bieżący.wartość;
+  }
+}
+
+asynchronicznie funkcja main() {
+  stała licznik = nowy Licznik();
+  dla (niech i = 0; i < 3; i++) {
+    konsola.wypisz(powitaj(imię), licznik.zwiększ());
+  }
+
+  stała wynik = czekaj Obietnica.rozstrzygnięta("gotowe");
+  konsola.wypisz(wynik);
+}
+
+main();
