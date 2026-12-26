@@ -1,0 +1,27 @@
+klasa Zwierzę {
+  konstruktor(imię) {
+    bieżący.imię = imię;
+  }
+
+  mów() {
+    zwróć `${bieżący.imię} wydaje dźwięk`;
+  }
+}
+
+klasa Pies rozszerza Zwierzę {
+  konstruktor(imię, rasa) {
+    rodzic(imię);
+    bieżący.rasa = rasa;
+  }
+
+  mów() {
+    zwróć `${rodzic.mów()}: hau! (${bieżący.rasa})`;
+  }
+}
+
+stała pies = nowy Pies("Burek", "kundel");
+konsola.wypisz(pies.mów());
+konsola.wypisz(pies jestInstancją Zwierzę);
+konsola.wypisz(typ pies);
+
+konsola.wypisz(Obiekt.klucze(pies));

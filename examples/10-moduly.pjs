@@ -1,0 +1,9 @@
+eksportuj domyślnie funkcja dodaj(a, b) {
+  zwróć a + b;
+}
+
+eksportuj stała wersja = "1.0.0";
+
+eksportuj funkcja pomnóż(a, b) {
+  zwróć a * b;
+}

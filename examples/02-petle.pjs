@@ -1,0 +1,24 @@
+stała owoce = ["jabłko", "banan", "śliwka"];
+
+dla (niech i = 0; i < owoce.długość; i++) {
+  konsola.wypisz(i, owoce[i]);
+}
+
+dla (niech owoc z owoce) {
+  konsola.wypisz("Owoc:", owoc);
+}
+
+dla (niech indeks w owoce) {
+  konsola.wypisz("Indeks:", indeks);
+}
+
+niech licznik = 0;
+dopóki (licznik < 3) {
+  licznik++;
+}
+
+wykonaj {
+  licznik--;
+} dopóki (licznik > 0);
+
+konsola.wypisz("Licznik:", licznik);

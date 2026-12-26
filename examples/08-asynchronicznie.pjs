@@ -1,0 +1,23 @@
+funkcja czekajMilisekundy(ms) {
+  zwróć nowy Obietnica(rozstrzygnięcie => {
+    setTimeout(rozstrzygnięcie, ms);
+  });
+}
+
+asynchronicznie funkcja pobierzDane() {
+  czekaj czekajMilisekundy(10);
+  zwróć "dane";
+}
+
+asynchronicznie funkcja główna() {
+  stała wynik = czekaj pobierzDane();
+  konsola.wypisz("Otrzymano:", wynik);
+
+  stała wszystkie = czekaj Obietnica.wszystkie([
+    Obietnica.rozstrzygnięta(1),
+    Obietnica.rozstrzygnięta(2),
+  ]);
+  konsola.wypisz(wszystkie);
+}
+
+główna();

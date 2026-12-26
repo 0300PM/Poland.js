@@ -1,0 +1,21 @@
+funkcja dziel(a, b) {
+  jeśli (b === 0) {
+    rzuć nowy Błąd("Dzielenie przez zero");
+  }
+  zwróć a / b;
+}
+
+spróbuj {
+  konsola.wypisz(dziel(10, 2));
+  konsola.wypisz(dziel(10, 0));
+} przechwyć (błąd) {
+  konsola.wypisz("Złapano:", błąd.tekst);
+} wreszcie {
+  konsola.wypisz("Koniec");
+}
+
+spróbuj {
+  JSON.parsuj("{niepoprawny}");
+} przechwyć {
+  konsola.wypisz("Niepoprawny JSON");
+}

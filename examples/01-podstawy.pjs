@@ -1,0 +1,20 @@
+stała imię = "Ada";
+niech wiek = 36;
+
+funkcja powitaj(osoba, lata) {
+  zwróć `Cześć, ${osoba}! Masz ${lata} lat.`;
+}
+
+jeśli (wiek >= 18 oraz imię.długość > 0) {
+  konsola.wypisz(powitaj(imię, wiek));
+} inaczej {
+  konsola.wypisz("Niepełnoletni");
+}
+
+konsola.wypisz(Matematyka.potęga(2, 10));
+konsola.wypisz(Matematyka.pierwiastek(144));
+konsola.wypisz(tekstDoLiczby("42") + 1);
+
+funkcja tekstDoLiczby(tekst) {
+  zwróć Liczba(tekst);
+}

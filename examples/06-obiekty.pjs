@@ -1,0 +1,22 @@
+stała osoba = {
+  imię: "Ada",
+  wiek: 36,
+  przedstaw() {
+    zwróć `${bieżący.imię} (${bieżący.wiek})`;
+  },
+};
+
+konsola.wypisz(osoba.przedstaw());
+konsola.wypisz(osoba.imię);
+konsola.wypisz(osoba?.nieistnieje?.razem);
+
+stała { imię, wiek } = osoba;
+konsola.wypisz(imię, wiek);
+
+stała nowa = { ...osoba, miasto: "Warszawa" };
+konsola.wypisz(Obiekt.wartości(nowa));
+konsola.wypisz(Obiekt.wpisy(nowa).długość);
+
+usuń nowa.miasto;
+konsola.wypisz(nowa.miasto);
+konsola.wypisz("miasto" w nowa);

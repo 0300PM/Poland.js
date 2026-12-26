@@ -1,0 +1,21 @@
+stała mapa = nowy Mapa();
+mapa.ustaw("a", 1);
+mapa.ustaw("b", 2);
+konsola.wypisz(mapa.pobierz("a"));
+konsola.wypisz(mapa.maKlucz("b"));
+konsola.wypisz(mapa.rozmiar);
+
+stała zbiór = nowy Zbiór([1, 2, 2, 3]);
+konsola.wypisz(zbiór.rozmiar);
+zbiór.dodaj(4);
+konsola.wypisz(zbiór.zawiera(4));
+
+funkcja* licznikDo(n) {
+  dla (niech i = 0; i < n; i++) {
+    oddaj i;
+  }
+}
+
+dla (stała liczba z licznikDo(3)) {
+  konsola.wypisz(liczba);
+}

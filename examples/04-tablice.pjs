@@ -1,0 +1,19 @@
+stała liczby = [1, 2, 3, 4, 5];
+
+stała parzyste = liczby.filtruj(x => x % 2 === 0);
+stała podwojone = parzyste.mapuj(x => x * 2);
+stała suma = liczby.redukuj((akumulator, x) => akumulator + x, 0);
+
+konsola.wypisz(parzyste);
+konsola.wypisz(podwojone);
+konsola.wypisz(suma);
+konsola.wypisz(liczby.każdy(x => x > 0));
+konsola.wypisz(liczby.którykolwiek(x => x > 4));
+konsola.wypisz(liczby.zawiera(3));
+konsola.wypisz(liczby.indeks(5));
+konsola.wypisz(liczby.dołącz(", "));
+
+stała kopia = liczby.wytnij();
+kopia.dodaj(6);
+kopia.posortuj((a, b) => b - a);
+konsola.wypisz(kopia);
