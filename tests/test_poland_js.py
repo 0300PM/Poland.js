@@ -5,7 +5,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from poland_js import PolandJSError, transpile  
+from poland_js import PolandJSError, transpile
 
 
 class TranspilerTests(unittest.TestCase):
@@ -94,6 +94,39 @@ console.log(Math.pow(2, 3));'''
             transpile('wybierz (x) { default: przerwij; }')
         with self.assertRaisesRegex(PolandJSError, "'konstruktor'"):
             transpile('klasa A { constructor() {} }')
+
+    def test_for_loop_statement_inside_function_is_translated(self):
+        source = 'funkcja f() {\n  dla (niech i = 0; i < 3; i++) {\n    konsola.wypisz(i);\n  }\n}'
+        expected = 'function f() {\n  for (let i = 0; i < 3; i++) {\n    console.log(i);\n  }\n}'
+        self.assertEqual(transpile(source), expected)
+
+    def test_for_loop_statement_after_previous_statement(self):
+        source = 'stała a = 1;\ndla (niech i = 0; i < 2; i++) { przerwij; }'
+        expected = 'const a = 1;\nfor (let i = 0; i < 2; i++) { break; }'
+        self.assertEqual(transpile(source), expected)
+
+    def test_statement_inside_plain_block_is_translated(self):
+        source = '{ jeśli (prawda) zwróć 1; }'
+        expected = '{ if (true) return 1; }'
+        self.assertEqual(transpile(source), expected)
+
+    def test_object_members_are_preserved(self):
+        source = 'stała o = {\n  jeśli: 1,\n  funkcja() { zwróć 2; },\n};'
+        expected = 'const o = {\n  jeśli: 1,\n  funkcja() { return 2; },\n};'
+        self.assertEqual(transpile(source), expected)
+
+    def test_accessors_and_static_members(self):
+        source = '''klasa A {
+  statyczna wartość = 1;
+  pobierz x() { zwróć bieżący.wartość; }
+  ustaw x(v) { bieżący.wartosc = v; }
+}'''
+        expected = '''class A {
+  static wartość = 1;
+  get x() { return this.value; }
+  set x(v) { this.wartosc = v; }
+}'''
+        self.assertEqual(transpile(source), expected)
 
 
 if __name__ == "__main__":
