@@ -23,6 +23,10 @@ def translate_contextual(context: TokenContext, index: int) -> str | None:
     word = context.tokens[index].text
     if word in {"pobierz", "ustaw"}:
         return _translate_accessor(context, index, word)
+    if word == "w":
+        if context.inside_for_header(index):
+            return None
+        return "in"
     translator_name = CONTEXTUAL_TRANSLATORS.get(word)
     if translator_name is None:
         return None
