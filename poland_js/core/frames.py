@@ -131,8 +131,20 @@ class FrameMap:
             elif token.text == "[":
                 stack.append(Frame(FRAME_BRACKET, index))
             elif token.text in CLOSE_TO_OPEN:
-                if stack and stack[-1].token_index == self.pairs.get(index):
-                    stack.pop()
+                self._pop_to_matching_brace(stack, index)
+
+    def _pop_to_matching_brace(self, stack: list[Frame], close_index: int) -> None:
+        opening = self.pairs.get(close_index)
+        if opening is None:
+            for position in range(len(stack) - 1, -1, -1):
+                if stack[position].kind in BRACE_FRAMES:
+                    del stack[position:]
+                    return
+            return
+        for position in range(len(stack) - 1, -1, -1):
+            if stack[position].token_index == opening:
+                del stack[position:]
+                return
 
     def _classify_brace(self, open_index: int, stack: Sequence[Frame]) -> str:
         previous_index = self.stream.previous[open_index]
