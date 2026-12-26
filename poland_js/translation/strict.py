@@ -20,9 +20,21 @@ def validate_strict(context: TokenContext) -> None:
             continue
         if context.is_direct_member(index) or context.is_private_member(index):
             continue
-        if context.is_property_key(index) or context.is_member_name(index):
+        if context.is_property_key(index) and not context.enclosing_switch(index):
+            continue
+        if context.is_member_name(index) and not _is_constructor_declaration(context, index):
             continue
         _validate_word(context, index)
+
+
+def _is_constructor_declaration(context: TokenContext, index: int) -> bool:
+    token = context.tokens[index]
+    return (
+        token.text == CONSTRUCTOR_ENGLISH
+        and context.enclosing_class(index)
+        and context.is_member_position(index)
+        and context.text(context.next_index(index)) == "("
+    )
 
 
 def _validate_word(context: TokenContext, index: int) -> None:
