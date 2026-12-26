@@ -94,16 +94,18 @@ class TokenContext:
         previous_text = self.text(previous_index)
         if previous_index < 0:
             return False
-        if previous_text in MEMBER_PRECEDING_PUNCTUATION:
-            return True
         if previous_text in MEMBER_PRECEDING_KEYWORDS:
             return True
         enclosing = self.frames.enclosing_brace(index)
         if enclosing is None:
             return False
-        if enclosing.kind in MEMBER_LEAD_AFTER_NEWLINE_FRAMES:
-            return self.has_newline_between(previous_index, index)
-        return False
+        if enclosing.kind not in MEMBER_LEAD_AFTER_NEWLINE_FRAMES:
+            return False
+        if previous_text == "{":
+            return True
+        if previous_text in MEMBER_PRECEDING_PUNCTUATION:
+            return True
+        return self.has_newline_between(previous_index, index)
 
     def is_member_name(self, index: int) -> bool:
         if not self.is_member_position(index):
