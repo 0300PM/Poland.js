@@ -135,8 +135,6 @@ BUILTIN_MEMBER_ALIASES: dict[str, dict[str, str]] = {
     "Mapa": {
         "grupa": "groupBy",
     },
-    "Zbiór": {
-    },
     "Błąd": {
         "przechwyćStos": "captureStackTrace",
         "limitStosu": "stackTraceLimit",
@@ -172,10 +170,6 @@ BUILTIN_MEMBER_ALIASES: dict[str, dict[str, str]] = {
     "Moduł": {
         "eksporty": "exports",
     },
-    "ObietnicaWszystkie": {
-    },
-    "SłabaMapa": {},
-    "SłabyZbiór": {},
     "Znacznik": {
         "dla": "for",
         "iterator": "iterator",
@@ -252,11 +246,8 @@ COMMON_MEMBER_ALIASES: dict[str, str] = {
     "prototyp": "prototype",
     "konstruktor": "constructor",
     "nazwa": "name",
-    "wartość": "value",
     "tekst": "message",
     "stos": "stack",
-    "toString": "toString",
-    "toLocaleString": "toLocaleString",
     "wartośćTekstowa": "valueOf",
     "czas": "time",
     "czasUTC": "getTime",
@@ -269,8 +260,6 @@ COMMON_MEMBER_ALIASES: dict[str, str] = {
     "sekundy": "getSeconds",
     "milisekundy": "getMilliseconds",
     "ustawCzas": "setTime",
-    "toISOString": "toISOString",
-    "toJSON": "toJSON",
     "zNormalizuj": "normalize",
     "lokalizuj": "toLocaleDateString",
     "znajdźWszystkie": "findAll",
@@ -280,20 +269,41 @@ COMMON_MEMBER_ALIASES: dict[str, str] = {
     "gotowe": "done",
 }
 
-METHOD_ALIASES_BY_NAME: dict[str, tuple[str, ...]] = {
-    "forEach": ("dlaKażdego", "przejdź", "forEach"),
-    "then": ("wtedy",),
-    "catch": ("złap", "przechwyć"),
-    "finally": ("wreszcie",),
-    "toFixed": ("ustalDokładność",),
-    "toPrecision": ("ustalPrecyzję",),
-    "toString": ("naTekst",),
-    "keys": ("klucze",),
-    "values": ("wartości",),
-    "get": ("pobierz",),
-    "set": ("ustaw",),
-    "add": ("dodaj",),
-    "delete": ("usuńKlucz",),
-    "has": ("maKlucz",),
-    "clear": ("wyczyść",),
+COLLECTION_MEMBER_ALIASES: dict[str, str] = {
+    "dodaj": "add",
+    "zawiera": "has",
+    "usuńKlucz": "delete",
+    "wyczyść": "clear",
+    "pobierz": "get",
+    "ustaw": "set",
+    "rozmiar": "size",
+    "klucze": "keys",
+    "wartości": "values",
+    "iteruj": "entries",
+    "maKlucz": "has",
+    "usuńOstatni": "delete",
 }
+
+COLLECTION_NATIVE_MEMBERS = frozenset(
+    {
+        "add",
+        "has",
+        "delete",
+        "clear",
+        "get",
+        "set",
+        "size",
+        "keys",
+        "values",
+        "entries",
+        "forEach",
+    }
+)
+
+COLLECTION_CONSTRUCTORS = frozenset(
+    {"Mapa", "Map", "Zbiór", "Set", "SłabaMapa", "WeakMap", "SłabyZbiór", "WeakSet"}
+)
+
+COLLECTION_RECEIVERS = COLLECTION_CONSTRUCTORS
+
+COLLECTION_CONSTRUCTOR_LEADS = frozenset({"nowy", "new"})
