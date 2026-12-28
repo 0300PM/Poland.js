@@ -15,7 +15,7 @@ spróbuj {
 }
 
 spróbuj {
-  JSON.parsuj("{niepoprawny}");
+  DaneJSON.parsuj("{niepoprawny}");
 } przechwyć {
   konsola.wypisz("Niepoprawny JSON");
 }
