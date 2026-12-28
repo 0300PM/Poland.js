@@ -16,12 +16,12 @@ def transpile(source: str, *, strict_polish: bool = True) -> str:
     context = TokenContext(source, tokens, stream, frames)
     if strict_polish:
         validate_strict(context)
-    return "".join(_render_token(context, index) for index in range(len(tokens)))
-
-
-def _render_token(context: TokenContext, index: int) -> str:
-    token = context.tokens[index]
-    if token.kind != IDENTIFIER:
-        return token.text
-    translated = translate_identifier(context, index)
-    return token.text if translated is None else translated
+    parts: list[str] = []
+    append = parts.append
+    for index, token in enumerate(tokens):
+        if token.kind != IDENTIFIER:
+            append(token.text)
+            continue
+        translated = translate_identifier(context, index)
+        append(token.text if translated is None else translated)
+    return "".join(parts)

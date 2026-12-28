@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from poland_js.core.context import TokenContext
-from poland_js.core.token import IDENTIFIER
 from poland_js.core.errors import PolandJSTranslationError
+from poland_js.core.token import IDENTIFIER, Token
 from poland_js.tables.keywords import (
     CONSTRUCTOR_ENGLISH,
     CONSTRUCTOR_POLISH,
@@ -24,42 +24,36 @@ def validate_strict(context: TokenContext) -> None:
             continue
         if context.is_member_name(index) and not _is_constructor_declaration(context, index):
             continue
-        _validate_word(context, index)
+        _validate_word(context, index, token)
 
 
 def _is_constructor_declaration(context: TokenContext, index: int) -> bool:
-    token = context.tokens[index]
     return (
-        token.text == CONSTRUCTOR_ENGLISH
+        context.tokens[index].text == CONSTRUCTOR_ENGLISH
         and context.enclosing_class(index)
         and context.is_member_position(index)
         and context.text(context.next_index(index)) == "("
     )
 
 
-def _validate_word(context: TokenContext, index: int) -> None:
-    token = context.tokens[index]
+def _validate_word(context: TokenContext, index: int, token: Token) -> None:
     word = token.text
     if word == DEFAULT_ENGLISH and context.enclosing_switch(index):
-        _raise(context, token, DEFAULT_POLISH)
-        return
+        _raise(token, DEFAULT_POLISH)
     if word == CONSTRUCTOR_ENGLISH and context.enclosing_class(index):
-        _raise(context, token, CONSTRUCTOR_POLISH)
-        return
+        _raise(token, CONSTRUCTOR_POLISH)
     if word in MODULE_CONTEXTUAL_ENGLISH and context.inside_module_declaration(index):
-        _raise(context, token, MODULE_CONTEXTUAL_ENGLISH[word])
-        return
+        _raise(token, MODULE_CONTEXTUAL_ENGLISH[word])
     if word == "of" and context.inside_for_header(index):
-        _raise(context, token, "z")
-        return
+        _raise(token, "z")
     if word in MEMBER_CONTEXTUAL_ENGLISH and context.is_member_position(index):
-        _raise(context, token, MEMBER_CONTEXTUAL_ENGLISH[word])
-        return
-    if word in ENGLISH_KEYWORDS:
-        _raise(context, token, ENGLISH_KEYWORDS[word])
+        _raise(token, MEMBER_CONTEXTUAL_ENGLISH[word])
+    polish = ENGLISH_KEYWORDS.get(word)
+    if polish is not None:
+        _raise(token, polish)
 
 
-def _raise(context: TokenContext, token, polish: str) -> None:
+def _raise(token: Token, polish: str) -> None:
     raise PolandJSTranslationError(
         f"angielskie słowo kluczowe {token.text!r} w wierszu {token.line}, kolumnie {token.column}; "
         f"użyj polskiego odpowiednika {polish!r}"
