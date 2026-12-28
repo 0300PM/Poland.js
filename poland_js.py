@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from poland_js.cli.main import main
-from poland_js.core.errors import PolandJSError
-from poland_js.translation.pipeline import transpile
+from poland_js import PolandJSError, main, transpile
 
 __all__ = ["PolandJSError", "main", "transpile"]
 
