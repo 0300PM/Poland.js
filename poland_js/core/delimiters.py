@@ -13,12 +13,13 @@ def match_delimiters(tokens: Sequence[Token], significant: Sequence[int]) -> dic
         token = tokens[index]
         if token.kind != PUNCT:
             continue
-        if token.text in OPEN_TO_CLOSE:
+        text = token.text
+        if text in OPEN_TO_CLOSE:
             stack.append(index)
             continue
-        if token.text in CLOSE_TO_OPEN and stack:
-            if tokens[stack[-1]].text == CLOSE_TO_OPEN[token.text]:
-                opening = stack.pop()
-                pairs[opening] = index
-                pairs[index] = opening
+        expected = CLOSE_TO_OPEN.get(text)
+        if expected is not None and stack and tokens[stack[-1]].text == expected:
+            opening = stack.pop()
+            pairs[opening] = index
+            pairs[index] = opening
     return pairs

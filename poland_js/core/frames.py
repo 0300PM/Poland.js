@@ -5,7 +5,7 @@ from typing import Sequence
 
 from poland_js.core.delimiters import match_delimiters
 from poland_js.core.operators import CLOSE_TO_OPEN
-from poland_js.core.token import Token
+from poland_js.core.token import IDENTIFIER, PUNCT, Token
 from poland_js.core.token_stream import TokenStream
 
 FRAME_BLOCK = "block"
@@ -84,23 +84,11 @@ OBJECT_OPEN_PREDECESSORS = frozenset(
     }
 )
 
-CONTROL_PAREN_OWNERS = frozenset(
-    {
-        "jeśli",
-        "jeżeli",
-        "dla",
-        "dopóki",
-        "przechwyć",
-        "if",
-        "for",
-        "while",
-        "catch",
-        "with",
-        "wrazZ",
-        "wybierz",
-        "switch",
-    }
-)
+CLASS_KEYWORDS = frozenset({"klasa", "class"})
+FUNCTION_KEYWORDS = frozenset({"funkcja", "function"})
+SWITCH_KEYWORDS = frozenset({"wybierz", "switch"})
+CLASS_BODY_TERMINATORS = frozenset({";", "=>", "{", "}"})
+CLOSING_DELIMITERS = frozenset({")", "]"})
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -110,86 +98,105 @@ class Frame:
 
 
 class FrameMap:
+    __slots__ = ("tokens", "stream", "pairs", "frames_at", "enclosing_at")
+
     def __init__(self, tokens: Sequence[Token], stream: TokenStream, pairs: dict[int, int]) -> None:
         self.tokens = tokens
         self.stream = stream
         self.pairs = pairs
-        self.frames_at: list[tuple[Frame, ...]] = [()] * len(tokens)
+        size = len(tokens)
+        self.frames_at: list[tuple[Frame, ...]] = [()] * size
+        self.enclosing_at: list[Frame | None] = [None] * size
         self._build()
 
     def _build(self) -> None:
         stack: list[Frame] = []
-        for index, token in enumerate(self.tokens):
+        enclosing: Frame | None = None
+        tokens = self.tokens
+        for index, token in enumerate(tokens):
+            if token.kind == PUNCT and token.text in CLOSE_TO_OPEN:
+                opening = self.pairs.get(index)
+                while stack and opening is not None and stack[-1].token_index >= opening:
+                    stack.pop()
+                enclosing = self._enclosing_brace_of(stack)
             self.frames_at[index] = tuple(stack)
-            if token.kind != "punct":
+            self.enclosing_at[index] = enclosing
+            if token.kind != PUNCT:
                 continue
-            if token.text == "{":
+            text = token.text
+            if text == "{":
                 kind = self._classify_brace(index, stack)
-                stack.append(Frame(kind, index))
-            elif token.text == "(":
+                frame = Frame(kind, index)
+                stack.append(frame)
+                enclosing = frame
+            elif text == "(":
                 stack.append(Frame(FRAME_PAREN, index))
-            elif token.text == "[":
+            elif text == "[":
                 stack.append(Frame(FRAME_BRACKET, index))
-            elif token.text in CLOSE_TO_OPEN:
-                self._pop_to_matching_brace(stack, index)
+            elif text in CLOSE_TO_OPEN and self.pairs.get(index) is None:
+                self._drop_unmatched_frame(stack)
 
-    def _pop_to_matching_brace(self, stack: list[Frame], close_index: int) -> None:
-        opening = self.pairs.get(close_index)
-        if opening is None:
-            for position in range(len(stack) - 1, -1, -1):
-                if stack[position].kind in BRACE_FRAMES:
-                    del stack[position:]
-                    return
-            return
+    def _enclosing_brace_of(self, stack: Sequence[Frame]) -> Frame | None:
+        for frame in reversed(stack):
+            if frame.kind in BRACE_FRAMES:
+                return frame
+        return None
+
+    def _drop_unmatched_frame(self, stack: list[Frame]) -> None:
         for position in range(len(stack) - 1, -1, -1):
-            if stack[position].token_index == opening:
+            if stack[position].kind in BRACE_FRAMES:
                 del stack[position:]
                 return
 
     def _classify_brace(self, open_index: int, stack: Sequence[Frame]) -> str:
         previous_index = self.stream.previous[open_index]
-        previous_text = self.tokens[previous_index].text if previous_index >= 0 else ""
-        if previous_index >= 0 and previous_text == ")":
+        if previous_index < 0:
+            return self._classify_by_prefix(open_index)
+        previous_text = self.tokens[previous_index].text
+        if previous_text == ")":
             return self._classify_after_paren(previous_index)
         if previous_text in OBJECT_OPEN_PREDECESSORS:
             if previous_text == ":" and stack and stack[-1].kind == FRAME_SWITCH:
                 return FRAME_BLOCK
             return FRAME_OBJECT
+        return self._classify_by_prefix(open_index)
+
+    def _classify_by_prefix(self, open_index: int) -> str:
         if self._class_body_precedes(open_index):
             return FRAME_CLASS
         return FRAME_BLOCK
 
     def _classify_after_paren(self, paren_close_index: int) -> str:
         paren_open = self.pairs.get(paren_close_index)
-        owner_index = self.stream.previous[paren_open] if paren_open is not None else -1
+        if paren_open is None:
+            return FRAME_BLOCK
+        owner_index = self.stream.previous[paren_open]
         if owner_index < 0:
             return FRAME_BLOCK
-        owner_text = self.tokens[owner_index].text
-        if owner_text in {"wybierz", "switch"}:
+        if self.tokens[owner_index].text in SWITCH_KEYWORDS:
             return FRAME_SWITCH
-        if owner_text in CONTROL_PAREN_OWNERS:
-            return FRAME_BLOCK
         return FRAME_BLOCK
 
     def _class_body_precedes(self, open_index: int) -> bool:
         position = self.stream.position_of(open_index) - 1
         significant = self.stream.significant
+        tokens = self.tokens
         while position >= 0:
             index = significant[position]
-            token = self.tokens[index]
-            if token.kind == "punct" and token.text in {")", "]"}:
+            token = tokens[index]
+            text = token.text
+            if token.kind == PUNCT and text in CLOSING_DELIMITERS:
                 opening = self.pairs.get(index)
                 if opening is not None and opening < index:
                     position = self.stream.position_of(opening) - 1
                     continue
-            if token.text in {";", "=>"}:
+            if text in CLASS_BODY_TERMINATORS:
                 return False
-            if token.kind == "punct" and token.text in {"{", "}"}:
-                return False
-            if token.kind == "identifier" and token.text in {"funkcja", "function"}:
-                return False
-            if token.kind == "identifier" and token.text in {"klasa", "class"}:
-                return True
+            if token.kind == IDENTIFIER:
+                if text in CLASS_KEYWORDS:
+                    return True
+                if text in FUNCTION_KEYWORDS:
+                    return False
             position -= 1
         return False
 
@@ -201,10 +208,7 @@ class FrameMap:
         return frames[-1] if frames else None
 
     def enclosing_brace(self, index: int) -> Frame | None:
-        for frame in reversed(self.frames_at[index]):
-            if frame.kind in BRACE_FRAMES:
-                return frame
-        return None
+        return self.enclosing_at[index]
 
     def brace_kinds(self, index: int) -> tuple[str, ...]:
         return tuple(

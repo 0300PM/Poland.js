@@ -37,7 +37,7 @@ MULTI_CHAR_OPERATORS: tuple[str, ...] = (
 )
 
 OPEN_TO_CLOSE = {"(": ")", "[": "]", "{": "}"}
-CLOSE_TO_OPEN = {")": "(", "]": "[", "}": "}"}
+CLOSE_TO_OPEN = {")": "(", "]": "[", "}": "{"}
 
 REGEX_PRECEDING_KEYWORDS = frozenset(
     {
@@ -156,4 +156,9 @@ STATEMENT_STARTERS = frozenset(
         "inaczej",
         "domyślnie",
     }
+)
+
+OPERATORS_BY_LENGTH: tuple[frozenset[str], ...] = tuple(
+    frozenset(operator for operator in MULTI_CHAR_OPERATORS if len(operator) == length)
+    for length in (4, 3, 2)
 )
