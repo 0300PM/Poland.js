@@ -14,13 +14,20 @@ NODE_NOT_FOUND_MESSAGE = (
 )
 
 
-def run_in_node(source: str, source_path: Path | None, arguments: Sequence[str]) -> int:
+def run_in_node(
+    source: str,
+    source_path: Path | None,
+    arguments: Sequence[str],
+    *,
+    strict_polish: bool = True,
+) -> int:
     node = shutil.which("node")
     if node is None:
         print(NODE_NOT_FOUND_MESSAGE, file=sys.stderr)
         return 2
     directory = source_path.parent if source_path else Path.cwd()
-    script_path = _write_temporary_script(transpile(source), directory)
+    code = transpile(source, strict_polish=strict_polish)
+    script_path = _write_temporary_script(code, directory)
     try:
         completed = subprocess.run(
             [node, str(script_path), *arguments],

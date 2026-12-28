@@ -38,6 +38,14 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _add_strict_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--luźno",
+        action="store_true",
+        help="pozwól na angielskie słowa kluczowe JS",
+    )
+
+
 def _add_compile_parser(subparsers: argparse._SubParsersAction) -> None:
     compile_parser = subparsers.add_parser("kompiluj", help="przetłumacz plik .pjs na JavaScript")
     compile_parser.add_argument("źródło", help="plik wejściowy .pjs albo - dla stdin")
@@ -47,11 +55,7 @@ def _add_compile_parser(subparsers: argparse._SubParsersAction) -> None:
         dest="output",
         help="plik wynikowy; bez opcji wynik trafia na stdout",
     )
-    compile_parser.add_argument(
-        "--luźno",
-        action="store_true",
-        help="pozwól na angielskie słowa kluczowe JS",
-    )
+    _add_strict_option(compile_parser)
 
 
 def _add_run_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -62,11 +66,7 @@ def _add_run_parser(subparsers: argparse._SubParsersAction) -> None:
         nargs=argparse.REMAINDER,
         help="argumenty przekazywane programowi po --",
     )
-    run_parser.add_argument(
-        "--luźno",
-        action="store_true",
-        help="pozwól na angielskie słowa kluczowe JS",
-    )
+    _add_strict_option(run_parser)
 
 
 def _run_command(args: argparse.Namespace) -> int:
@@ -78,4 +78,4 @@ def _run_command(args: argparse.Namespace) -> int:
     program_arguments = list(args.argumenty)
     if program_arguments and program_arguments[0] == "--":
         program_arguments.pop(0)
-    return run_in_node(source, source_path, program_arguments)
+    return run_in_node(source, source_path, program_arguments, strict_polish=strict_polish)
