@@ -14,5 +14,5 @@ authors = [{ name = "Poland.js contributors" }]
 [project.scripts]
 poland-js = "poland_js:main"
 
-[tool.setuptools]
-py-modules = ["poland_js"]
+[tool.setuptools.packages.find]
+include = ["poland_js*"]
